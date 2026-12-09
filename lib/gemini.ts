@@ -2,7 +2,7 @@ import { ApiError, GoogleGenAI, type Schema } from "@google/genai";
 import type { z } from "zod";
 import type { AgentId } from "./events";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const MAX_RETRY_ATTEMPTS = 4;
 const BASE_BACKOFF_MS = 1000;
 
@@ -186,9 +186,11 @@ async function callWithHttpRetries(params: {
             ? "The AI model is currently rate-limited. Please wait a moment and try again."
             : status !== undefined && status >= 500
               ? "The AI model service is temporarily unavailable. Please try again."
-              : status === 401 || status === 403
-                ? "Gemini API authentication failed. Please check GEMINI_API_KEY on the server."
-                : "Failed to get a response from the AI model.";
+              : status === 404
+                ? `Configured Gemini model "${params.model}" was not found or is unavailable. Check GEMINI_MODEL.`
+                : status === 401 || status === 403
+                  ? "Gemini API authentication failed. Please check GEMINI_API_KEY on the server."
+                  : "Failed to get a response from the AI model.";
         throw new AgentCallError(friendly, {
           agent: params.agent,
           statusCode: status,
