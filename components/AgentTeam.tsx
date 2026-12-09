@@ -1,19 +1,27 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import type { PlanRunState } from "@/hooks/usePlanRun";
 import { AgentCard } from "./AgentCard";
 import { AgentConnections } from "./AgentConnections";
+import { approvalRingVariants } from "./motionVariants";
 
 interface AgentTeamProps {
   state: PlanRunState;
 }
 
 export function AgentTeam({ state }: AgentTeamProps) {
+  const reducedMotion = Boolean(useReducedMotion());
+
   const isCleanlyApproved =
     state.runStatus === "completed" &&
     state.finalPlan !== null &&
     !state.finalPlan.approvedWithWarnings;
+
+  const rejectionCount = state.reviewRounds.filter(
+    (round) => round.verdict === "reject"
+  ).length;
 
   const liveAnnouncement =
     state.runStatus === "idle"
@@ -45,10 +53,24 @@ export function AgentTeam({ state }: AgentTeamProps) {
         </div>
 
         {isCleanlyApproved && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <motion.div
+            initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reducedMotion ? 0.15 : 0.35, ease: "easeOut" }}
+            className="relative inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+          >
+            {!reducedMotion && (
+              <motion.span
+                aria-hidden="true"
+                variants={approvalRingVariants}
+                initial="initial"
+                animate="animate"
+                className="pointer-events-none absolute inset-0 rounded-full border-2 border-emerald-400"
+              />
+            )}
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             <span>Team Approved Plan</span>
-          </div>
+          </motion.div>
         )}
       </div>
 
@@ -59,6 +81,7 @@ export function AgentTeam({ state }: AgentTeamProps) {
       <div className="flex flex-col items-stretch lg:grid lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
         <AgentCard
           agentId="mastermind"
+          index={0}
           status={state.agents.mastermind.status}
           currentMessage={state.agents.mastermind.currentMessage}
           approvedCalmState={isCleanlyApproved}
@@ -72,6 +95,7 @@ export function AgentTeam({ state }: AgentTeamProps) {
 
         <AgentCard
           agentId="workhorse"
+          index={1}
           status={state.agents.workhorse.status}
           currentMessage={state.agents.workhorse.currentMessage}
           approvedCalmState={isCleanlyApproved}
@@ -85,9 +109,11 @@ export function AgentTeam({ state }: AgentTeamProps) {
 
         <AgentCard
           agentId="devils_advocate"
+          index={2}
           status={state.agents.devils_advocate.status}
           currentMessage={state.agents.devils_advocate.currentMessage}
           approvedCalmState={isCleanlyApproved}
+          rejectionKey={rejectionCount}
         />
       </div>
     </section>

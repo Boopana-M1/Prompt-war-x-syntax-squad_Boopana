@@ -1,8 +1,10 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReviewRoundItem, RunStatus } from "@/hooks/usePlanRun";
 import type { ReviewIssue } from "@/lib/schemas";
+import { getReviewItemVariants } from "./motionVariants";
 
 const SEVERITY_BADGES: Record<ReviewIssue["severity"], string> = {
   high: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
@@ -17,6 +19,9 @@ interface ReviewPanelProps {
 }
 
 export function ReviewPanel({ rounds, runStatus }: ReviewPanelProps) {
+  const reducedMotion = Boolean(useReducedMotion());
+  const itemVariants = getReviewItemVariants(reducedMotion);
+
   return (
     <section
       aria-labelledby="review-panel-heading"
@@ -53,8 +58,11 @@ export function ReviewPanel({ rounds, runStatus }: ReviewPanelProps) {
           {rounds.map((round) => {
             const isApproved = round.verdict === "approve";
             return (
-              <article
+              <motion.article
                 key={round.round}
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
                 className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -115,7 +123,7 @@ export function ReviewPanel({ rounds, runStatus }: ReviewPanelProps) {
                     ))}
                   </ul>
                 )}
-              </article>
+              </motion.article>
             );
           })}
         </div>

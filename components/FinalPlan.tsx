@@ -9,10 +9,15 @@ import {
   IndianRupee,
   ListChecks,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import type { RunStatus } from "@/hooks/usePlanRun";
 import type { FinalPlan } from "@/lib/events";
 import type { ChecklistItem } from "@/lib/schemas";
+import {
+  getPlanRevealContainerVariants,
+  getPlanRevealItemVariants,
+} from "./motionVariants";
 
 const inrFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -71,6 +76,9 @@ interface FinalPlanProps {
 
 export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
   const [copied, setCopied] = useState(false);
+  const reducedMotion = Boolean(useReducedMotion());
+  const containerVariants = getPlanRevealContainerVariants(reducedMotion);
+  const itemVariants = getPlanRevealItemVariants(reducedMotion);
 
   async function handleCopy() {
     if (!plan) return;
@@ -129,9 +137,15 @@ export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
             : "Your finished event plan will appear here after the Agent Trio completes a run."}
         </div>
       ) : (
-        <div className="space-y-8">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="space-y-8"
+        >
           {/* Summary & Review Verdict */}
-          <div
+          <motion.div
+            variants={itemVariants}
             className={`rounded-xl border p-4 ${
               plan.approvedWithWarnings
                 ? "border-amber-200 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30"
@@ -170,10 +184,10 @@ export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
             <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {plan.summary}
             </p>
-          </div>
+          </motion.div>
 
           {/* Schedule Timeline */}
-          <div>
+          <motion.div variants={itemVariants}>
             <div className="mb-3 flex items-center gap-2">
               <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -207,10 +221,10 @@ export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
                 </li>
               ))}
             </ol>
-          </div>
+          </motion.div>
 
           {/* Budget Table */}
-          <div>
+          <motion.div variants={itemVariants}>
             <div className="mb-3 flex items-center gap-2">
               <IndianRupee
                 className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
@@ -278,10 +292,10 @@ export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
                 </tfoot>
               </table>
             </div>
-          </div>
+          </motion.div>
 
           {/* Grouped Checklist */}
-          <div>
+          <motion.div variants={itemVariants}>
             <div className="mb-3 flex items-center gap-2">
               <ListChecks
                 className="h-4 w-4 text-rose-600 dark:text-rose-400"
@@ -327,8 +341,8 @@ export function FinalPlanView({ plan, runStatus }: FinalPlanProps) {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
     </section>
   );
