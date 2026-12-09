@@ -1,6 +1,8 @@
 # Agent Trio – AI Event Planner
 
-**Agent Trio** is a free-tier-friendly Next.js (App Router) web application where three specialized Gemini AI agents collaborate under a deterministic, plain-code orchestrator to turn an event request into a checked, ready-to-use schedule, INR budget breakdown, and preparation checklist.
+**Live Demo:** [https://agent-trio-f2vtg3ntuq-el.a.run.app/](https://agent-trio-f2vtg3ntuq-el.a.run.app/)
+
+**Agent Trio** is a free-tier-friendly Next.js (App Router) web application deployed on Google Cloud Run where three specialized Gemini AI agents collaborate under a deterministic, plain-code orchestrator to turn an event request into a checked, ready-to-use schedule, INR budget breakdown, and preparation checklist.
 
 ## Architecture
 
@@ -64,15 +66,14 @@ npm run dev
 - `npm run build` — Build the production Next.js bundle.
 - `npx tsx scripts/verify-pipeline.ts` — Stream raw SSE events from a running local `/api/plan` server.
 
-## Deploying to Vercel (Hobby Plan)
+## Deployment (Google Cloud Run)
 
-This project is configured for Vercel Hobby with zero database or paid services:
-- `app/api/plan/route.ts` sets `export const maxDuration = 60` and streams SSE responses (`text/event-stream`).
+This app is deployed on **Google Cloud Run** at [https://agent-trio-f2vtg3ntuq-el.a.run.app/](https://agent-trio-f2vtg3ntuq-el.a.run.app/) with zero database or paid services:
+- `app/api/plan/route.ts` runs on the Node.js runtime (`maxDuration = 60`) and streams SSE responses (`text/event-stream`).
 
-Steps:
-1. Push this repository to GitHub.
-2. Import the project in the [Vercel Dashboard](https://vercel.com/new).
-3. Under **Settings → Environment Variables**, add:
+To deploy your own instance to Google Cloud Run:
+1. Push this repository to GitHub (or build from source with `gcloud run deploy`).
+2. Configure the service environment variables in Cloud Run:
    - `GEMINI_API_KEY` — your Google AI Studio key
    - `GEMINI_MODEL` — e.g. `gemini-3.5-flash-lite`
-4. Click **Deploy**.
+3. Deploy the Next.js app (`npm run build` && `npm run start` on the container `PORT`).
